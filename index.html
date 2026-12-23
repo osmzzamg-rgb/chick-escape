@@ -2275,12 +2275,29 @@
         }
         const boostFactor = dashTimer > 0 ? 1.62 : (boostTimer > 0 ? 1.48 : 1);
 
-        // 돌풍 밀어내기
+        // 돌풍 밀어내기 (고체 장애물 충돌 체크 후에만 이동 -> 끼임 원천 차단!)
+        let windPushX = 0;
         for (const w of stage.winds) {
           if (lead.y > w.y - w.h / 2 && lead.y < w.y + w.h / 2 && dashTimer <= 0) {
-            targetX = Math.max(PLAY_LEFT + 14, Math.min(PLAY_RIGHT - 14, targetX + w.force * dt * 0.65));
-            lead.x = Math.max(PLAY_LEFT + lead.r, Math.min(PLAY_RIGHT - lead.r, lead.x + w.force * dt * 0.55));
+            windPushX += w.force * dt * 0.55;
           }
+        }
+        if (windPushX !== 0) {
+          const wx = Math.max(PLAY_LEFT + lead.r, Math.min(PLAY_RIGHT - lead.r, lead.x + windPushX));
+          let hitWindSolid = false;
+          for (const ob of stage.obstacles) {
+            if (ob.type === 'fence' && circleRectHit(wx, lead.y, lead.r, ob.x, ob.y, ob.w, ob.h)) hitWindSolid = true;
+            if (ob.type === 'rock' && Math.hypot(wx - ob.x, lead.y - ob.y) < lead.r + ob.r) hitWindSolid = true;
+            if (ob.type === 'gate') {
+              const gapHalf = getGateGap(ob);
+              const lw = WORLD_W / 2 - gapHalf - PLAY_LEFT;
+              if (lw > 0 && circleRectHit(wx, lead.y, lead.r, PLAY_LEFT, ob.y - ob.h / 2, lw, ob.h)) hitWindSolid = true;
+              const rx = WORLD_W / 2 + gapHalf;
+              const rw = PLAY_RIGHT - rx;
+              if (rw > 0 && circleRectHit(wx, lead.y, lead.r, rx, ob.y - ob.h / 2, rw, ob.h)) hitWindSolid = true;
+            }
+          }
+          if (!hitWindSolid) lead.x = wx;
         }
 
         const dx = targetX - lead.x, dy = targetY - lead.y;
@@ -2315,16 +2332,32 @@
           if (!blockedX) lead.x = nextX;
           if (!blockedY) lead.y = nextY;
 
-          // 여닫이문 끼임 방지: 문에 겹치면 중앙 통로로 부드럽게 밀어냄
+          // 끼임 방지 보정: 여닫이문·돌·울타리 안에 겹치면 가장 가까운 바깥쪽으로 부드럽게 밀어냄
           for (const ob of stage.obstacles) {
-            if (ob.type !== 'gate') continue;
-            const gapHalf = getGateGap(ob);
-            const inBand = lead.y > ob.y - ob.h / 2 - lead.r && lead.y < ob.y + ob.h / 2 + lead.r;
-            if (inBand) {
-              const leftLimit = WORLD_W / 2 - gapHalf + lead.r + 1;
-              const rightLimit = WORLD_W / 2 + gapHalf - lead.r - 1;
-              if (lead.x < leftLimit && leftLimit < rightLimit) lead.x = leftLimit;
-              else if (lead.x > rightLimit && leftLimit < rightLimit) lead.x = rightLimit;
+            if (ob.type === 'gate') {
+              const gapHalf = getGateGap(ob);
+              const inBand = lead.y > ob.y - ob.h / 2 - lead.r && lead.y < ob.y + ob.h / 2 + lead.r;
+              if (inBand) {
+                const leftLimit = WORLD_W / 2 - gapHalf + lead.r + 1;
+                const rightLimit = WORLD_W / 2 + gapHalf - lead.r - 1;
+                if (lead.x < leftLimit && leftLimit < rightLimit) lead.x = leftLimit;
+                else if (lead.x > rightLimit && leftLimit < rightLimit) lead.x = rightLimit;
+              }
+            } else if (ob.type === 'rock') {
+              const rdx = lead.x - ob.x, rdy = lead.y - ob.y;
+              const rdist = Math.hypot(rdx, rdy);
+              const minD = lead.r + ob.r + 0.5;
+              if (rdist < minD) {
+                const nx = rdist > 0.001 ? rdx / rdist : 0;
+                const ny = rdist > 0.001 ? rdy / rdist : 1;
+                lead.x = Math.max(PLAY_LEFT + lead.r, Math.min(PLAY_RIGHT - lead.r, ob.x + nx * minD));
+                lead.y = Math.max(PLAY_TOP + lead.r, Math.min(PLAY_BOTTOM - lead.r, ob.y + ny * minD));
+              }
+            } else if (ob.type === 'fence' && circleRectHit(lead.x, lead.y, lead.r, ob.x, ob.y, ob.w, ob.h)) {
+              const topDist = Math.abs((ob.y - lead.r) - lead.y);
+              const botDist = Math.abs((ob.y + ob.h + lead.r) - lead.y);
+              lead.y = topDist < botDist ? ob.y - lead.r - 1 : ob.y + ob.h + lead.r + 1;
+              lead.y = Math.max(PLAY_TOP + lead.r, Math.min(PLAY_BOTTOM - lead.r, lead.y));
             }
           }
           lead.angle = Math.atan2(dy, dx);

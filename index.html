@@ -997,7 +997,8 @@
       let invBoost = parseInt(SAFE_GET('inv_boost', '0'), 10) || 0;
       let activeShopMode = 'skins'; // skins | items
 
-      const SHOW_ITEM_SHOP = false; // 임시 숨김 플래그 (다시 켤 때 true)
+      const SHOW_ITEM_SHOP = true; // 아이템 샵 표시
+      const SHOW_CHARGE_TAB = false; // 옥수수 충전 탭 임시 숨김 (다시 켤 때 true)
       const SHOP_ITEMS = [
         { id: 'shield', name: '달걀 방패', desc: '1회 무적 방어', cost: 1, img: 'icon-shield.png' },
         { id: 'slow', name: '시간 모래시계', desc: '4초간 슬로모션', cost: 2, img: 'icon-hourglass.png' },
@@ -1952,9 +1953,12 @@
 
       function setShopTabs(modeName) {
         if (!SHOW_ITEM_SHOP && modeName === 'items') modeName = 'skins';
+        if (!SHOW_CHARGE_TAB && modeName === 'charge') modeName = 'skins';
         activeShopMode = modeName;
         const itemTabEl = document.getElementById('shopTabItems');
+        const chargeTabEl = document.getElementById('shopTabCharge');
         if (itemTabEl) itemTabEl.style.display = SHOW_ITEM_SHOP ? '' : 'none';
+        if (chargeTabEl) chargeTabEl.style.display = SHOW_CHARGE_TAB ? '' : 'none';
         document.getElementById('shopTabSkins').classList.toggle('active', modeName === 'skins');
         document.getElementById('shopTabItems').classList.toggle('active', modeName === 'items');
         document.getElementById('shopTabCharge').classList.toggle('active', modeName === 'charge');
@@ -2115,6 +2119,7 @@
       document.getElementById('btnSkin').addEventListener('click', () => { ensureAudio(); openSkinShop(); });
       const btnOpenSkinsEl = document.getElementById('btnOpenSkinsTitle');
       if (!SHOW_ITEM_SHOP) document.getElementById('shopTabItems').style.display = 'none';
+      if (!SHOW_CHARGE_TAB) document.getElementById('shopTabCharge').style.display = 'none';
       btnOpenSkinsEl.addEventListener('click', () => { ensureAudio(); openSkinShop(); });
       document.getElementById('btnCloseSkins').addEventListener('click', () => skinOverlay.classList.add('hidden'));
       document.getElementById('shopTabSkins').addEventListener('click', () => openSkinShop());

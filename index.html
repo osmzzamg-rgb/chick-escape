@@ -997,6 +997,7 @@
       let invBoost = parseInt(SAFE_GET('inv_boost', '0'), 10) || 0;
       let activeShopMode = 'skins'; // skins | items
 
+      const SHOW_ITEM_SHOP = false; // 임시 숨김 플래그 (다시 켤 때 true)
       const SHOP_ITEMS = [
         { id: 'shield', name: '달걀 방패', desc: '1회 무적 방어', cost: 1, img: 'icon-shield.png' },
         { id: 'slow', name: '시간 모래시계', desc: '4초간 슬로모션', cost: 2, img: 'icon-hourglass.png' },
@@ -1028,7 +1029,7 @@
       function updateQuickItemsUI() {
         const qi = document.getElementById('quickItems');
         if (!qi) return;
-        qi.classList.toggle('hidden', mode !== 'playing');
+        qi.classList.toggle('hidden', !SHOW_ITEM_SHOP || mode !== 'playing');
         const map = [
           ['qShield', 'qShieldCnt', invShield],
           ['qSlow', 'qSlowCnt', invSlow],
@@ -1950,7 +1951,10 @@
       });
 
       function setShopTabs(modeName) {
+        if (!SHOW_ITEM_SHOP && modeName === 'items') modeName = 'skins';
         activeShopMode = modeName;
+        const itemTabEl = document.getElementById('shopTabItems');
+        if (itemTabEl) itemTabEl.style.display = SHOW_ITEM_SHOP ? '' : 'none';
         document.getElementById('shopTabSkins').classList.toggle('active', modeName === 'skins');
         document.getElementById('shopTabItems').classList.toggle('active', modeName === 'items');
         document.getElementById('shopTabCharge').classList.toggle('active', modeName === 'charge');
@@ -2109,7 +2113,9 @@
       stagePill.addEventListener('click', () => { ensureAudio(); openStageSelect(); });
       document.getElementById('btnCloseStages').addEventListener('click', () => stageOverlay.classList.add('hidden'));
       document.getElementById('btnSkin').addEventListener('click', () => { ensureAudio(); openSkinShop(); });
-      document.getElementById('btnOpenSkinsTitle').addEventListener('click', () => { ensureAudio(); openSkinShop(); });
+      const btnOpenSkinsEl = document.getElementById('btnOpenSkinsTitle');
+      if (!SHOW_ITEM_SHOP) document.getElementById('shopTabItems').style.display = 'none';
+      btnOpenSkinsEl.addEventListener('click', () => { ensureAudio(); openSkinShop(); });
       document.getElementById('btnCloseSkins').addEventListener('click', () => skinOverlay.classList.add('hidden'));
       document.getElementById('shopTabSkins').addEventListener('click', () => openSkinShop());
       document.getElementById('shopTabItems').addEventListener('click', () => openItemShop());

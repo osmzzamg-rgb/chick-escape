@@ -1204,7 +1204,7 @@
       function buildStage(num) {
         const chickCount = num;
         const minSave = Math.max(1, Math.ceil(chickCount * (num === 1 ? 1 : (num <= 3 ? 0.5 : (num <= 5 ? 0.55 : 0.62)))));
-        const speedMul = 0.72 + Math.min(1.45, Math.max(0, num - 3) * 0.085);
+        const speedMul = 0.78 + Math.min(1.58, Math.max(0, num - 3) * 0.095);
         const isBoss = num % 5 === 0;
         const seed = num * 137 + 17;
 
@@ -1347,7 +1347,7 @@
           x: WORLD_W / 2,
           y: WORLD_H + 115,
           r: 38,
-          speed: 74 + Math.min(58, num * 2.1),
+          speed: 80 + Math.min(64, num * 2.25),
           activeDelay: 2.2,
           stunTimer: 0,
         } : null;

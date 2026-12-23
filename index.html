@@ -99,8 +99,7 @@
       left: 0;
       right: 0;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 6px;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 6px;
       pointer-events: none;
@@ -108,11 +107,20 @@
     }
     @media (min-width: 560px) { .hud-top { padding-top: 12px; } }
 
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
     .hud-group {
       display: flex;
       align-items: center;
       gap: 5px;
       pointer-events: auto;
+      min-width: 0;
     }
 
     .pill {
@@ -121,23 +129,26 @@
       gap: 4px;
       background: var(--cream);
       border: 2.5px solid var(--wood);
-      box-shadow: 0 3px 0 var(--wood-dark), 0 6px 12px var(--shadow);
+      box-shadow: 0 3px 0 var(--wood-dark), 0 5px 10px var(--shadow);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 4px 9px;
       font-family: 'Jua', 'Pretendard', sans-serif;
-      font-size: 15px;
+      font-size: 13.5px;
       color: var(--ink);
       line-height: 1;
       white-space: nowrap;
+      height: 30px;
     }
     .pill strong { color: var(--amber-deep); font-weight: 700; }
-    .pill .sub { font-size: 12px; color: #7c5937; }
+    .pill .sub { font-size: 11.5px; color: #7c5937; }
     .pill.boss-pill { background: #ffe3de; border-color: #b43522; color: #8c2313; }
     button#stagePill {
-      min-height: 44px;
-      min-width: 74px;
+      height: 38px;
+      min-height: 38px;
+      min-width: 68px;
       padding: 0 11px;
       font-size: 15px;
+      border-radius: 12px;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -146,19 +157,20 @@
     button#stagePill:active { transform: scale(0.94) translateY(1px); }
 
     .icon-btn {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      border-radius: 14px;
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 12px;
       border: 2.5px solid var(--wood);
       background: var(--cream);
-      box-shadow: 0 3px 0 var(--wood-dark), 0 6px 12px var(--shadow);
+      box-shadow: 0 3px 0 var(--wood-dark), 0 5px 10px var(--shadow);
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
+      touch-action: manipulation;
       transition: transform 0.08s ease;
     }
     .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
@@ -611,59 +623,65 @@
       <canvas id="gameCanvas" aria-label="삐약이 대탈출 게임 화면"></canvas>
 
       <div class="hud-top">
-        <div class="hud-group">
-          <button type="button" class="pill" id="stagePill" aria-label="스테이지 선택">
-            <span>ST <strong id="hudStage">1</strong> ▾</span>
-          </button>
-          <div class="pill" aria-label="남은 병아리 수">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="13" r="8" fill="#ffd94a" stroke="#6c4500" stroke-width="2"/>
-              <polygon points="12,12 16,14 12,16" fill="#ff8426"/>
-              <circle cx="9.5" cy="11" r="1.4" fill="#3c2612"/>
-            </svg>
-            <span id="hudChicks">1</span><span class="sub" id="hudGoal">/1</span>
+        <div class="hud-row">
+          <div class="hud-group">
+            <button type="button" class="pill" id="stagePill" aria-label="스테이지 선택">
+              <span>ST <strong id="hudStage">1</strong> ▾</span>
+            </button>
           </div>
-          <div class="pill" aria-label="보유 옥수수">
-            <svg width="14" height="16" viewBox="0 0 20 22" aria-hidden="true">
-              <ellipse cx="10" cy="11" rx="6" ry="8" fill="#f9be2d" stroke="#855600" stroke-width="1.8"/>
-              <path d="M7 15 Q10 19 13 15" fill="none" stroke="#4f9d3a" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-            <strong id="hudCorn">0</strong>
+          <div class="hud-group">
+            <button type="button" class="icon-btn" id="btnSkin" aria-label="병아리 스킨">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a2 2 0 0 1 2 2c0 1.4-2 2-2 3"/>
+                <path d="M4 17l8-9 8 9a2 2 0 0 1-1.5 3.3h-13A2 2 0 0 1 4 17z"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="btnRank" aria-label="주간 랭킹">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4a2 2 0 0 1 0-4h2"/>
+                <path d="M18 9h2a2 2 0 0 0 0-4h-2"/>
+                <path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/>
+                <path d="M12 15v4"/>
+                <path d="M8 20h8"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="btnRetry" aria-label="다시 시작">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="btnSound" aria-label="소리 켜기 또는 끄기">
+              <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              </svg>
+              <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="22" y1="9" x2="16" y2="15"/>
+                <line x1="16" y1="9" x2="22" y2="15"/>
+              </svg>
+            </button>
           </div>
         </div>
-        <div class="hud-group">
-          <button type="button" class="icon-btn" id="btnSkin" aria-label="병아리 스킨">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3a2 2 0 0 1 2 2c0 1.4-2 2-2 3"/>
-              <path d="M4 17l8-9 8 9a2 2 0 0 1-1.5 3.3h-13A2 2 0 0 1 4 17z"/>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="btnRank" aria-label="주간 랭킹">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 9H4a2 2 0 0 1 0-4h2"/>
-              <path d="M18 9h2a2 2 0 0 0 0-4h-2"/>
-              <path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/>
-              <path d="M12 15v4"/>
-              <path d="M8 20h8"/>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="btnRetry" aria-label="다시 시작">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-              <path d="M3 3v5h5"/>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="btnSound" aria-label="소리 켜기 또는 끄기">
-            <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-            </svg>
-            <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <line x1="22" y1="9" x2="16" y2="15"/>
-              <line x1="16" y1="9" x2="22" y2="15"/>
-            </svg>
-          </button>
+        <div class="hud-row">
+          <div class="hud-group">
+            <div class="pill" aria-label="남은 병아리 수">
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="13" r="8" fill="#ffd94a" stroke="#6c4500" stroke-width="2"/>
+                <polygon points="12,12 16,14 12,16" fill="#ff8426"/>
+                <circle cx="9.5" cy="11" r="1.4" fill="#3c2612"/>
+              </svg>
+              <span id="hudChicks">1</span><span class="sub" id="hudGoal">/1</span>
+            </div>
+            <div class="pill" aria-label="보유 옥수수">
+              <svg width="13" height="14" viewBox="0 0 20 22" aria-hidden="true">
+                <ellipse cx="10" cy="11" rx="6" ry="8" fill="#f9be2d" stroke="#855600" stroke-width="1.8"/>
+                <path d="M7 15 Q10 19 13 15" fill="none" stroke="#4f9d3a" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              <strong id="hudCorn">0</strong>
+            </div>
+          </div>
         </div>
       </div>
 

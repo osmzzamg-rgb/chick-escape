@@ -1203,8 +1203,8 @@
       // 스테이지 생성 (1탄마다 병아리 +1마리, 5탄마다 거대 여우 보스 추격전)
       function buildStage(num) {
         const chickCount = num;
-        const minSave = Math.max(1, Math.ceil(chickCount * (num === 1 ? 1 : (num <= 3 ? 0.5 : (num <= 5 ? 0.55 : 0.62)))));
-        const speedMul = 0.78 + Math.min(1.58, Math.max(0, num - 3) * 0.095);
+        const minSave = Math.max(1, Math.ceil(chickCount * (num === 1 ? 1 : (num <= 3 ? 0.55 : (num <= 5 ? 0.60 : 0.68)))));
+        const speedMul = 0.86 + Math.min(1.75, Math.max(0, num - 3) * 0.11);
         const isBoss = num % 5 === 0;
         const isFever = num >= 7 && num % 7 === 0 && !isBoss;
         const seed = num * 137 + 17;
@@ -1399,7 +1399,7 @@
           x: WORLD_W / 2,
           y: WORLD_H + 115,
           r: 38,
-          speed: 80 + Math.min(64, num * 2.25),
+          speed: 92 + Math.min(76, num * 2.5),
           activeDelay: 2.2,
           stunTimer: 0,
         } : null;

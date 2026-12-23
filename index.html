@@ -133,6 +133,17 @@
     .pill strong { color: var(--amber-deep); font-weight: 700; }
     .pill .sub { font-size: 12px; color: #7c5937; }
     .pill.boss-pill { background: #ffe3de; border-color: #b43522; color: #8c2313; }
+    button#stagePill {
+      min-height: 44px;
+      min-width: 74px;
+      padding: 0 11px;
+      font-size: 15px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease;
+    }
+    button#stagePill:active { transform: scale(0.94) translateY(1px); }
 
     .icon-btn {
       width: 44px;
@@ -601,8 +612,8 @@
 
       <div class="hud-top">
         <div class="hud-group">
-          <button type="button" class="pill" id="stagePill" style="cursor:pointer;" aria-label="스테이지 선택">
-            <span>ST <strong id="hudStage">1</strong></span>
+          <button type="button" class="pill" id="stagePill" aria-label="스테이지 선택">
+            <span>ST <strong id="hudStage">1</strong> ▾</span>
           </button>
           <div class="pill" aria-label="남은 병아리 수">
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
@@ -2114,7 +2125,9 @@
         titleOverlay.classList.add('hidden'); startStage(currentStageNum);
       });
       document.getElementById('btnOpenStages').addEventListener('click', () => { ensureAudio(); openStageSelect(); });
-      stagePill.addEventListener('click', () => { ensureAudio(); openStageSelect(); });
+      stagePill.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      stagePill.addEventListener('touchstart', (e) => { e.stopPropagation(); }, { passive: true });
+      stagePill.addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(); openStageSelect(); });
       document.getElementById('btnCloseStages').addEventListener('click', () => stageOverlay.classList.add('hidden'));
       document.getElementById('btnSkin').addEventListener('click', () => { ensureAudio(); openSkinShop(); });
       const btnOpenSkinsEl = document.getElementById('btnOpenSkinsTitle');

@@ -1305,12 +1305,13 @@
             }
           });
 
-          // ST4+: 돌풍 구역 1개
+          // ST4+: 돌풍 구역 1개 (장애물 줄 사이 빈 통로 가운데에만 배치 -> 절대 겹침 없음!)
           if (num >= 4) {
+            const windGaps = [492, 407, 322, 240];
             winds.push({
-              y: 315 + ((num * 29) % 110),
-              h: 58,
-              force: (num % 2 === 0 ? 1 : -1) * (58 + Math.min(45, num * 2)),
+              y: windGaps[num % windGaps.length],
+              h: 44,
+              force: (num % 2 === 0 ? 1 : -1) * Math.min(72, 46 + num * 0.8),
             });
           }
 
@@ -2331,35 +2332,6 @@
           }
           if (!blockedX) lead.x = nextX;
           if (!blockedY) lead.y = nextY;
-
-          // 끼임 방지 보정: 여닫이문·돌·울타리 안에 겹치면 가장 가까운 바깥쪽으로 부드럽게 밀어냄
-          for (const ob of stage.obstacles) {
-            if (ob.type === 'gate') {
-              const gapHalf = getGateGap(ob);
-              const inBand = lead.y > ob.y - ob.h / 2 - lead.r && lead.y < ob.y + ob.h / 2 + lead.r;
-              if (inBand) {
-                const leftLimit = WORLD_W / 2 - gapHalf + lead.r + 1;
-                const rightLimit = WORLD_W / 2 + gapHalf - lead.r - 1;
-                if (lead.x < leftLimit && leftLimit < rightLimit) lead.x = leftLimit;
-                else if (lead.x > rightLimit && leftLimit < rightLimit) lead.x = rightLimit;
-              }
-            } else if (ob.type === 'rock') {
-              const rdx = lead.x - ob.x, rdy = lead.y - ob.y;
-              const rdist = Math.hypot(rdx, rdy);
-              const minD = lead.r + ob.r + 0.5;
-              if (rdist < minD) {
-                const nx = rdist > 0.001 ? rdx / rdist : 0;
-                const ny = rdist > 0.001 ? rdy / rdist : 1;
-                lead.x = Math.max(PLAY_LEFT + lead.r, Math.min(PLAY_RIGHT - lead.r, ob.x + nx * minD));
-                lead.y = Math.max(PLAY_TOP + lead.r, Math.min(PLAY_BOTTOM - lead.r, ob.y + ny * minD));
-              }
-            } else if (ob.type === 'fence' && circleRectHit(lead.x, lead.y, lead.r, ob.x, ob.y, ob.w, ob.h)) {
-              const topDist = Math.abs((ob.y - lead.r) - lead.y);
-              const botDist = Math.abs((ob.y + ob.h + lead.r) - lead.y);
-              lead.y = topDist < botDist ? ob.y - lead.r - 1 : ob.y + ob.h + lead.r + 1;
-              lead.y = Math.max(PLAY_TOP + lead.r, Math.min(PLAY_BOTTOM - lead.r, lead.y));
-            }
-          }
           lead.angle = Math.atan2(dy, dx);
           lead.phase += dt * 16 * slowFactor * boostFactor;
 
@@ -2384,6 +2356,35 @@
           }
         } else {
           lead.phase += dt * 4;
+        }
+
+        // 끼임 방지 보정 (항상 실행!): 여닫이문·돌·울타리 안에 겹치면 가장 가까운 바깥쪽으로 부드럽게 밀어냄
+        for (const ob of stage.obstacles) {
+          if (ob.type === 'gate') {
+            const gapHalf = getGateGap(ob);
+            const inBand = lead.y > ob.y - ob.h / 2 - lead.r && lead.y < ob.y + ob.h / 2 + lead.r;
+            if (inBand) {
+              const leftLimit = WORLD_W / 2 - gapHalf + lead.r + 1;
+              const rightLimit = WORLD_W / 2 + gapHalf - lead.r - 1;
+              if (lead.x < leftLimit && leftLimit < rightLimit) lead.x = leftLimit;
+              else if (lead.x > rightLimit && leftLimit < rightLimit) lead.x = rightLimit;
+            }
+          } else if (ob.type === 'rock') {
+            const rdx = lead.x - ob.x, rdy = lead.y - ob.y;
+            const rdist = Math.hypot(rdx, rdy);
+            const minD = lead.r + ob.r + 0.5;
+            if (rdist < minD) {
+              const nx = rdist > 0.001 ? rdx / rdist : 0;
+              const ny = rdist > 0.001 ? rdy / rdist : 1;
+              lead.x = Math.max(PLAY_LEFT + lead.r, Math.min(PLAY_RIGHT - lead.r, ob.x + nx * minD));
+              lead.y = Math.max(PLAY_TOP + lead.r, Math.min(PLAY_BOTTOM - lead.r, ob.y + ny * minD));
+            }
+          } else if (ob.type === 'fence' && circleRectHit(lead.x, lead.y, lead.r, ob.x, ob.y, ob.w, ob.h)) {
+            const topDist = Math.abs((ob.y - lead.r) - lead.y);
+            const botDist = Math.abs((ob.y + ob.h + lead.r) - lead.y);
+            lead.y = topDist < botDist ? ob.y - lead.r - 1 : ob.y + ob.h + lead.r + 1;
+            lead.y = Math.max(PLAY_TOP + lead.r, Math.min(PLAY_BOTTOM - lead.r, lead.y));
+          }
         }
 
         // 뒤따르는 병아리들

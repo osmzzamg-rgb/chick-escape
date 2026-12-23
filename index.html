@@ -1704,9 +1704,17 @@
           }
 
           syncWeek(getClientWeekId());
-          totalSaved += savedCount;
-          totalCorn += cornsCollected;
-          cornBank += cornsCollected;
+          const feverKey = 'fever_claimed_' + stage.num;
+          const isFeverReplay = stage.isFever && SAFE_GET(feverKey, '0') === '1';
+          if (stage.isFever && !isFeverReplay) SAFE_SET(feverKey, '1');
+          const rewardCorn = isFeverReplay ? 0 : cornsCollected;
+          const rewardBonus = isFeverReplay ? 0 : bonusPts;
+          const rewardSaved = isFeverReplay ? 0 : savedCount;
+          if (isFeverReplay) tags.push('보상 이미 수령');
+
+          totalSaved += rewardSaved;
+          totalCorn += rewardCorn;
+          cornBank += rewardCorn;
           SAFE_SET('total_saved', totalSaved);
           SAFE_SET('total_corn', totalCorn);
           SAFE_SET('corn_bank', cornBank);
@@ -1714,18 +1722,22 @@
             weeklyBestStage = stage.num;
             SAFE_SET('weekly_best_stage', weeklyBestStage);
           }
-          weeklySaved += savedCount;
-          weeklyCorn += cornsCollected;
-          weeklyBonusScore += bonusPts;
+          weeklySaved += rewardSaved;
+          weeklyCorn += rewardCorn;
+          weeklyBonusScore += rewardBonus;
           SAFE_SET('weekly_saved', weeklySaved);
           SAFE_SET('weekly_corn', weeklyCorn);
           SAFE_SET('weekly_bonus_score', weeklyBonusScore);
-          if (savedNickname) submitScore(true);
+          if (savedNickname && !isFeverReplay) submitScore(true);
 
-          resultTitle.textContent = isPerfect ? '퍼펙트!' : `스테이지 ${stage.num} 성공!`;
-          resultNote.textContent = isPerfect
-            ? `${savedCount}마리 전원 도착! 다음 판 골든 대시 발동`
-            : `${savedCount}마리가 무사히 도착했어요 (목표 ${stage.minSave}마리)`;
+          resultTitle.textContent = isFeverReplay
+            ? '연습 클리어!'
+            : (isPerfect ? '퍼펙트!' : `스테이지 ${stage.num} 성공!`);
+          resultNote.textContent = isFeverReplay
+            ? '이미 보상을 받은 보너스판이에요 (옥수수 보상 1회 한정)'
+            : (isPerfect
+              ? `${savedCount}마리 전원 도착! 다음 판 골든 대시 발동`
+              : `${savedCount}마리가 무사히 도착했어요 (목표 ${stage.minSave}마리)`);
           renderResultStars(stars);
           btnResultPrimary.textContent = '다음 스테이지';
           btnResultPrimary.onclick = () => {
